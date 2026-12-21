@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>定子铁芯产品成本与报价计算器</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dot-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card + .card {
+      margin-top: 20px;
+    }
+
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .thickness-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .thickness-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .thickness-btn:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .thickness-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+
+    .thickness-val {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .thickness-btn.active .thickness-val {
+      color: var(--primary);
+    }
+
+    .thickness-meta {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .preset-summary {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 42px;
+      padding: 0 64px 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .status-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .status-banner.warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      height: 38px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .quote-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 14px 12px 36px;
+      }
+      .header-title {
+        font-size: 19px;
+      }
+      .card {
+        padding: 15px 14px;
+      }
+      .quote-grid {
+        grid-template-columns: 1fr;
+      }
+      .thickness-group {
+        gap: 6px;
+      }
+      .thickness-btn {
+        padding: 8px 4px;
+      }
+      .thickness-val {
+        font-size: 15px;
+      }
+      .thickness-meta {
+        font-size: 10px;
+      }
+      .input-wrap input {
+        font-size: 16px;
+      }
+      .btn {
+        height: 42px;
+      }
+    }
+
+    .mobile-step {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      #breakdownCard {
+        display: none;
+      }
+      .pc-step {
+        display: none;
+      }
+      .mobile-step {
+        display: inline;
+      }
+    }
+
+    body.is-android #breakdownCard {
+      display: none;
+    }
+    body.is-android .pc-step {
+      display: none;
+    }
+    body.is-android .mobile-step {
+      display: inline;
+    }
+
+    .quote-box {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .quote-box.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .quote-box.export {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .quote-box.disabled {
+      opacity: 0.65;
+      background: #f1f5f9;
+      border-color: var(--border);
+    }
+
+    .quote-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .quote-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quote-box.highlight .quote-value {
+      color: var(--primary);
+    }
+
+    .quote-box.export .quote-value {
+      color: var(--accent);
+    }
+
+    .quote-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quote-sub strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .tag-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .tag-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .formula-table th,
+    .formula-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .formula-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+    }
+
+    .formula-table td.num {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-wrap {
+      overflow-x: auto;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .link-btn.danger {
+      color: var(--danger);
+      margin-left: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="header-title">定子铁芯产品成本与报价计算器</h1>
+        <p class="header-sub">本地离线运行 · 默认匹配密度、吨价、人工与涂覆（均支持手动修改） · 支持国内与外贸报价</p>
+      </div>
+      <div class="badge-offline">
+        <span class="dot-green"></span>
+        <span id="envBadgeText">单文件离线版 (MVP)</span>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- 左侧：输入区 -->
+      <div>
+        <div class="card">
+          <h2 class="card-title">1. 基础规格输入</h2>
+
+          <div class="field">
+            <div class="field-label">
+              <span>单片厚度 <code>A</code></span>
+              <span class="field-hint">选择后自动带出密度 C 与默认吨价 F</span>
+            </div>
+            <div class="thickness-group" id="thicknessGroup">
+              <button type="button" class="thickness-btn active" data-a="0.2">
+                <span class="thickness-val">0.2 mm</span>
+                <span class="thickness-meta">密度 0.00763<br><span data-price-for="0.2">10,000 元/吨</span></span>
+              </button>
+              <button type="button" class="thickness-btn" data-a="0.35">
+                <span class="thickness-val">0.35 mm</span>
+                <span class="thickness-meta">密度 0.00763<br><span data-price-for="0.35">8,000 元/吨</span></span>
+              </button>
+              <button type="button" class="thickness-btn" data-a="0.5">
+                <span class="thickness-val">0.5 mm</span>
+                <span class="thickness-meta">密度 0.00785<br><span data-price-for="0.5">6,000 元/吨</span></span>
+              </button>
+            </div>
+            <div class="preset-summary" id="presetSummary">
+              <span>当前选择：<strong>A = 0.2 mm</strong></span>
+              <span>密度 <strong>C = 0.00763</strong></span>
+              <span>当前吨价 <strong>F = 10,000 元/吨</strong></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputF">
+              <span>材料单价 <code>F</code>（可手动修改）</span>
+              <span class="field-hint">
+                <span id="defaultFHint">默认 10,000 元/吨</span>
+                <button type="button" class="link-btn" id="btnResetF" style="margin-left: 6px; display: none;">恢复默认</button>
+              </span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputF" min="0.01" step="any" placeholder="例如：10000" value="10000" />
+              <span class="input-unit">元/吨</span>
+            </div>
+            <div id="priceBanner" class="status-banner"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputB">
+              <span>产品外径 <code>B</code></span>
+              <span class="field-hint">20~35 mm 默认含涂覆 0.5 元</span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputB" min="0" step="any" placeholder="例如：28" value="28" />
+              <span class="input-unit">mm</span>
+            </div>
+            <div id="coatingBanner" class="status-banner ok show">
+              外径在 20~35 mm 之间，默认涂覆价格：M = 0.50 元
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputM">
+              <span>涂覆价格 <code>M</code>（可手动修改）</span>
+              <span class="field-hint">
+                <span id="defaultMHint">当前外径默认 0.50 元</span>
+                <button type="button" class="link-btn" id="btnResetM" style="margin-left: 6px; display: none;">恢复按外径默认</button>
+              </span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputM" min="0" step="0.01" placeholder="例如：0.50" value="0.5" />
+              <span class="input-unit">元</span>
+            </div>
+            <div id="mBanner" class="status-banner"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputH">
+              <span>产品高度 <code>H</code></span>
+              <span class="field-hint">片数 I = H ÷ A（向下取整）</span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputH" min="0" step="any" placeholder="例如：15" value="15" />
+              <span class="input-unit">mm</span>
+            </div>
+            <div id="heightBanner" class="status-banner"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputLabor">
+              <span>人工费用（<code>J + 人工</code>、<code>K + 人工</code>，可修改）</span>
+              <span class="field-hint">
+                <span id="defaultLaborHint">默认 0.20 元</span>
+                <button type="button" class="link-btn" id="btnResetLabor" style="margin-left: 6px; display: none;">恢复默认</button>
+              </span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputLabor" min="0" step="0.01" placeholder="例如：0.20" value="0.2" />
+              <span class="input-unit">元</span>
+            </div>
+            <div id="laborBanner" class="status-banner"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputRate">
+              <span>美元汇率（1 USD = ? CNY）</span>
+              <span class="field-hint">自动记住上次修改值</span>
+            </label>
+            <div class="input-wrap">
+              <input type="number" id="inputRate" min="0.01" step="0.01" placeholder="例如：7.20" value="7.20" />
+              <span class="input-unit">CNY</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnCopy">一键复制报价明细</button>
+            <button type="button" class="btn" id="btnSave">保存记录</button>
+            <button type="button" class="btn" id="btnReset">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：结果与核对 -->
+      <div>
+        <div class="card">
+          <h2 class="card-title">
+            <span>2. 报价结果（保留 2 位小数）</span>
+            <span class="tag" id="coatingTag">含涂覆 M = 0.50 元</span>
+          </h2>
+
+          <p class="quote-section-title">国内报价（含 13% 增值税）</p>
+          <div class="quote-grid">
+            <div class="quote-box">
+              <div class="quote-label">
+                <span>白板产品费用 <code>K</code></span>
+                <span class="tag" id="tagK">(J + 人工 0.2) × 1.13</span>
+              </div>
+              <div class="quote-value" id="resK">¥ 0.00</div>
+              <div class="quote-sub" id="subK">单个成本 J：<strong id="resJ">0.0000 元</strong> · 人工：<strong id="resLaborInK">0.20 元</strong></div>
+            </div>
+
+            <div class="quote-box highlight">
+              <div class="quote-label">
+                <span>国内最终报价 <code>L</code></span>
+                <span class="tag" id="tagL">K + M</span>
+              </div>
+              <div class="quote-value" id="resL">¥ 0.00</div>
+              <div class="quote-sub" id="subL">含涂覆费用 M = 0.50 元</div>
+            </div>
+          </div>
+
+          <p class="quote-section-title">外贸报价（国内人民币价 &amp; 折合美金 USD）</p>
+          <div class="quote-grid" style="margin-bottom: 0;">
+            <div class="quote-box export">
+              <div class="quote-label">
+                <span>外贸美金（不含涂覆）</span>
+                <span class="tag" id="tagFtNoCoat">(K + 人工 0.2) × 1.7</span>
+              </div>
+              <div class="quote-value" id="resFtNoCoatUsd">$ 0.00</div>
+              <div class="quote-sub">外贸人民币价：<strong id="resFtNoCoatRmb">¥ 0.00</strong></div>
+            </div>
+
+            <div class="quote-box export" id="boxFtCoat">
+              <div class="quote-label">
+                <span>外贸美金（含涂覆）</span>
+                <span class="tag" id="tagFtCoat">(K + 人工 0.2 + M) × 1.7</span>
+              </div>
+              <div class="quote-value" id="resFtCoatUsd">$ 0.00</div>
+              <div class="quote-sub" id="subFtCoat">外贸人民币价：<strong id="resFtCoatRmb">¥ 0.00</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="breakdownCard">
+          <h2 class="card-title">3. 公式推导明细（核对用）</h2>
+          <div class="history-wrap">
+            <table class="formula-table">
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>公式与代入计算</th>
+                  <th style="text-align: right;">计算结果</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史记录 -->
+    <div class="card" style="margin-top: 20px;">
+      <h2 class="card-title">
+        <span><span class="pc-step">4. </span><span class="mobile-step">3. </span>本地计算记录（保存在当前设备）</span>
+        <button type="button" class="btn btn-sm" id="btnClearHistory">清空记录</button>
+      </h2>
+      <div class="history-wrap" id="historyWrap">
+        <div class="history-empty">暂无保存记录，点击上方「保存记录」可留存不同规格方便对比。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        "0.2": { A: 0.2, C: 0.00763, F: 10000 },
+        "0.35": { A: 0.35, C: 0.00763, F: 8000 },
+        "0.5": { A: 0.5, C: 0.00785, F: 6000 }
+      };
+
+      const DEFAULT_LABOR_FEE = 0.2;
+
+      const STORAGE_RATE_KEY = "stator_calc_usd_rate_v1";
+      const STORAGE_HISTORY_KEY = "stator_calc_history_v1";
+      const STORAGE_CUSTOM_PRICES_KEY = "stator_calc_custom_prices_v1";
+      const STORAGE_LABOR_KEY = "stator_calc_labor_fee_v1";
+
+      let selectedThicknessKey = "0.2";
+      let customPrices = {};
+      let isMManual = false;
+      let lastCalc = null;
+
+      const thicknessBtns = document.querySelectorAll(".thickness-btn");
+      const presetSummary = document.getElementById("presetSummary");
+      const inputF = document.getElementById("inputF");
+      const defaultFHint = document.getElementById("defaultFHint");
+      const btnResetF = document.getElementById("btnResetF");
+      const priceBanner = document.getElementById("priceBanner");
+      const inputB = document.getElementById("inputB");
+      const inputM = document.getElementById("inputM");
+      const defaultMHint = document.getElementById("defaultMHint");
+      const btnResetM = document.getElementById("btnResetM");
+      const mBanner = document.getElementById("mBanner");
+      const inputH = document.getElementById("inputH");
+      const inputLabor = document.getElementById("inputLabor");
+      const defaultLaborHint = document.getElementById("defaultLaborHint");
+      const btnResetLabor = document.getElementById("btnResetLabor");
+      const laborBanner = document.getElementById("laborBanner");
+      const inputRate = document.getElementById("inputRate");
+      const coatingBanner = document.getElementById("coatingBanner");
+      const heightBanner = document.getElementById("heightBanner");
+      const coatingTag = document.getElementById("coatingTag");
+
+      const tagK = document.getElementById("tagK");
+      const resK = document.getElementById("resK");
+      const resJ = document.getElementById("resJ");
+      const resLaborInK = document.getElementById("resLaborInK");
+      const resL = document.getElementById("resL");
+      const tagL = document.getElementById("tagL");
+      const subL = document.getElementById("subL");
+
+      const tagFtNoCoat = document.getElementById("tagFtNoCoat");
+      const resFtNoCoatUsd = document.getElementById("resFtNoCoatUsd");
+      const resFtNoCoatRmb = document.getElementById("resFtNoCoatRmb");
+      const boxFtCoat = document.getElementById("boxFtCoat");
+      const tagFtCoat = document.getElementById("tagFtCoat");
+      const resFtCoatUsd = document.getElementById("resFtCoatUsd");
+      const subFtCoat = document.getElementById("subFtCoat");
+
+      const breakdownBody = document.getElementById("breakdownBody");
+      const historyWrap = document.getElementById("historyWrap");
+      const toastEl = document.getElementById("toast");
+
+      function round2(val) {
+        return Math.round((val + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmt2(val) {
+        if (!Number.isFinite(val)) return "0.00";
+        return round2(val).toFixed(2);
+      }
+
+      function fmtPrecision(val, digits) {
+        if (!Number.isFinite(val)) return "0";
+        return Number(val.toFixed(digits)).toString();
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function loadCustomPrices() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CUSTOM_PRICES_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveCustomPrices() {
+        try {
+          localStorage.setItem(STORAGE_CUSTOM_PRICES_KEY, JSON.stringify(customPrices));
+        } catch (e) {}
+      }
+
+      function getActivePrice(key) {
+        const custom = customPrices[key];
+        if (Number.isFinite(custom) && custom > 0) {
+          return custom;
+        }
+        return PRESETS[key].F;
+      }
+
+      function syncThicknessPriceLabels() {
+        Object.keys(PRESETS).forEach(function (key) {
+          const el = document.querySelector('[data-price-for="' + key + '"]');
+          if (!el) return;
+          const activeF = getActivePrice(key);
+          const isModified = activeF !== PRESETS[key].F;
+          el.textContent = activeF.toLocaleString("zh-CN") + " 元/吨" + (isModified ? " (已改)" : "");
+        });
+      }
+
+      function updatePresetSummary(displayF) {
+        const p = PRESETS[selectedThicknessKey];
+        const fText = Number.isFinite(displayF) && displayF > 0 ? displayF.toLocaleString("zh-CN") + " 元/吨" : "未填写";
+        presetSummary.innerHTML =
+          "<span>当前选择：<strong>A = " + p.A + " mm</strong></span>" +
+          "<span>密度 <strong>C = " + p.C + "</strong></span>" +
+          "<span>材料价 <strong>F = " + fText + "</strong></span>";
+      }
+
+      function updateResetFState(currentF) {
+        const defaultF = PRESETS[selectedThicknessKey].F;
+        defaultFHint.textContent = "默认 " + defaultF.toLocaleString("zh-CN") + " 元/吨";
+        const isDifferent = Number.isFinite(currentF) && currentF > 0 && currentF !== defaultF;
+        btnResetF.style.display = isDifferent ? "inline" : "none";
+      }
+
+      function updatePresetUI(syncInputF) {
+        const p = PRESETS[selectedThicknessKey];
+        const activeF = getActivePrice(selectedThicknessKey);
+        thicknessBtns.forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.a === selectedThicknessKey);
+        });
+        if (syncInputF !== false) {
+          inputF.value = activeF;
+        }
+        const shownF = parseFloat(inputF.value);
+        syncThicknessPriceLabels();
+        updatePresetSummary(Number.isFinite(shownF) && shownF > 0 ? shownF : activeF);
+        updateResetFState(shownF);
+      }
+
+      function getDefaultCoatingByB(B) {
+        return Number.isFinite(B) && B >= 20 && B <= 35 ? 0.5 : 0;
+      }
+
+      function updateMControls(B, currentM) {
+        const validB = Number.isFinite(B) && B > 0;
+        const defaultM = validB ? getDefaultCoatingByB(B) : 0;
+        if (!validB) {
+          defaultMHint.textContent = "外径 20~35 mm 默认 0.50 元";
+        } else if (defaultM > 0) {
+          defaultMHint.textContent = "当前外径默认 0.50 元";
+        } else {
+          defaultMHint.textContent = "当前外径默认 0.00 元（不含涂覆）";
+        }
+        const isDifferent = validB && Number.isFinite(currentM) && currentM >= 0 && currentM !== defaultM;
+        btnResetM.style.display = isMManual || isDifferent ? "inline" : "none";
+      }
+
+      function updateLaborControls(currentLabor) {
+        defaultLaborHint.textContent = "默认 " + DEFAULT_LABOR_FEE.toFixed(2) + " 元";
+        const isDifferent =
+          Number.isFinite(currentLabor) && currentLabor >= 0 && currentLabor !== DEFAULT_LABOR_FEE;
+        btnResetLabor.style.display = isDifferent ? "inline" : "none";
+      }
+
+      function calculate() {
+        const preset = PRESETS[selectedThicknessKey];
+        const A = preset.A;
+        const C = preset.C;
+        const F = parseFloat(inputF.value);
+
+        const B = parseFloat(inputB.value);
+        const H = parseFloat(inputH.value);
+        const M = parseFloat(inputM.value);
+        const labor = parseFloat(inputLabor.value);
+        const rate = parseFloat(inputRate.value);
+
+        const validF = Number.isFinite(F) && F > 0;
+        const validB = Number.isFinite(B) && B > 0;
+        const validH = Number.isFinite(H) && H > 0;
+        const validM = Number.isFinite(M) && M >= 0;
+        const validLabor = Number.isFinite(labor) && labor >= 0;
+        const validRate = Number.isFinite(rate) && rate > 0;
+
+        updatePresetSummary(F);
+        updateResetFState(F);
+        updateMControls(B, M);
+        updateLaborControls(labor);
+
+        if (!validF) {
+          priceBanner.className = "status-banner warn show";
+          priceBanner.textContent = "请输入大于 0 的材料单价 F（元/吨）。";
+        } else {
+          priceBanner.className = "status-banner";
+          priceBanner.textContent = "";
+        }
+
+        if (!validM) {
+          mBanner.className = "status-banner warn show";
+          mBanner.textContent = "请输入大于或等于 0 的涂覆价格 M（元）。";
+        } else {
+          mBanner.className = "status-banner";
+          mBanner.textContent = "";
+        }
+
+        if (!validLabor) {
+          laborBanner.className = "status-banner warn show";
+          laborBanner.textContent = "请输入大于或等于 0 的人工费用（元）。";
+        } else {
+          laborBanner.className = "status-banner";
+          laborBanner.textContent = "";
+        }
+
+        // 涂覆规则：外径 20~35 默认 0.5 元，否则默认 0 元；同时支持手动修改 M
+        const inDefaultRange = validB && B >= 20 && B <= 35;
+        const hasCoating = validM && M > 0;
+
+        if (!validB) {
+          coatingBanner.className = "status-banner warn show";
+          coatingBanner.textContent = "请输入大于 0 的产品外径 B。";
+          coatingTag.className = "tag tag-warn";
+          coatingTag.textContent = "等待输入外径";
+        } else if (!validM) {
+          coatingBanner.className = "status-banner warn show";
+          coatingBanner.textContent = "请输入有效的涂覆价格 M。";
+          coatingTag.className = "tag tag-warn";
+          coatingTag.textContent = "等待输入涂覆价格";
+        } else if (inDefaultRange) {
+          if (M === 0.5) {
+            coatingBanner.className = "status-banner ok show";
+            coatingBanner.textContent = "外径在 20~35 mm 之间，默认涂覆价格：M = 0.50 元";
+          } else if (M > 0) {
+            coatingBanner.className = "status-banner ok show";
+            coatingBanner.textContent = "外径在 20~35 mm 之间，已手动设置涂覆价格：M = " + fmt2(M) + " 元";
+          } else {
+            coatingBanner.className = "status-banner warn show";
+            coatingBanner.textContent = "外径在 20~35 mm 之间，已手动将涂覆价格设为 0.00 元（不包含涂覆价格）";
+          }
+          coatingTag.className = hasCoating ? "tag tag-ok" : "tag tag-warn";
+          coatingTag.textContent = hasCoating ? "含涂覆 M = " + fmt2(M) + " 元" : "不包含涂覆价格";
+        } else {
+          if (M > 0) {
+            coatingBanner.className = "status-banner ok show";
+            coatingBanner.textContent = "外径不在 20~35 mm 之间，已手动设置涂覆价格：M = " + fmt2(M) + " 元";
+            coatingTag.className = "tag tag-ok";
+            coatingTag.textContent = "含涂覆 M = " + fmt2(M) + " 元";
+          } else {
+            coatingBanner.className = "status-banner warn show";
+            coatingBanner.textContent = "提示：外径不在 20~35 mm 之间，不包含涂覆价格（M = 0.00 元，可在下方手动修改）";
+            coatingTag.className = "tag tag-warn";
+            coatingTag.textContent = "不包含涂覆价格";
+          }
+        }
+
+        const laborDisplay = validLabor ? fmtPrecision(labor, 4) : fmtPrecision(DEFAULT_LABOR_FEE, 4);
+        tagK.textContent = "(J + 人工 " + laborDisplay + ") × 1.13";
+        tagFtNoCoat.textContent = "(K + 人工 " + laborDisplay + ") × 1.7";
+
+        if (!validF || !validB || !validH || !validM || !validLabor) {
+          heightBanner.className = validH ? "status-banner" : "status-banner warn show";
+          if (!validH) {
+            heightBanner.textContent = "请输入大于 0 的产品高度 H。";
+          }
+          clearResults();
+          lastCalc = null;
+          return;
+        }
+
+        // 公式1：I = H / A（向下取整，避免浮点精度误差如 0.6/0.2 = 2.9999999999999996）
+        const rawRatio = H / A;
+        const I = Math.floor(Number(rawRatio.toPrecision(12)));
+
+        if (I <= 0) {
+          heightBanner.className = "status-banner warn show";
+          heightBanner.textContent = "注意：高度 H (" + H + ") 小于单片厚度 A (" + A + ")，向下取整后片数 I = 0 片。";
+        } else {
+          heightBanner.className = "status-banner ok show";
+          heightBanner.textContent = "叠高片数 I = " + H + " ÷ " + A + " = " + fmtPrecision(rawRatio, 4) + " → 向下取整为 " + I + " 片";
+        }
+
+        // 公式2：D = A × (B + 5) × (B + 5) × C
+        const D = A * (B + 5) * (B + 5) * C;
+        // 公式3：E = 1000000 ÷ D
+        const E = 1000000 / D;
+        // 公式4：G = F ÷ E
+        const G = F / E;
+        // 公式5：J = G × I
+        const J = G * I;
+        // 公式6：K = (J + 人工费用) × 1.13
+        const K = (J + labor) * 1.13;
+        // 公式7：L = K + M
+        const L = K + M;
+
+        // 外贸价格（国内人民币价 & 折合美金）
+        const ftNoCoatRmb = (K + labor) * 1.7;
+        const ftNoCoatUsd = validRate ? ftNoCoatRmb / rate : NaN;
+
+        const ftCoatRmb = hasCoating ? (K + labor + M) * 1.7 : NaN;
+        const ftCoatUsd = hasCoating && validRate ? ftCoatRmb / rate : NaN;
+
+        // 更新核心报价卡片
+        resK.textContent = "¥ " + fmt2(K);
+        resJ.textContent = J.toFixed(4) + " 元";
+        resLaborInK.textContent = fmt2(labor) + " 元";
+        resL.textContent = "¥ " + fmt2(L);
+
+        if (hasCoating) {
+          tagL.textContent = "K + " + fmtPrecision(M, 4);
+          subL.textContent = "含涂覆费用 M = " + fmt2(M) + " 元";
+        } else {
+          tagL.textContent = "不含涂覆";
+          subL.textContent = "不包含涂覆价格（M = 0.00 元）";
+        }
+
+        resFtNoCoatRmb.textContent = "¥ " + fmt2(ftNoCoatRmb);
+        resFtNoCoatUsd.textContent = validRate ? "$ " + fmt2(ftNoCoatUsd) : "请填汇率";
+
+        if (hasCoating) {
+          boxFtCoat.classList.remove("disabled");
+          tagFtCoat.className = "tag";
+          tagFtCoat.textContent = "(K + 人工 " + laborDisplay + " + M) × 1.7";
+          resFtCoatUsd.textContent = validRate ? "$ " + fmt2(ftCoatUsd) : "请填汇率";
+          subFtCoat.innerHTML = '外贸人民币价：<strong id="resFtCoatRmb">¥ ' + fmt2(ftCoatRmb) + "</strong>";
+        } else {
+          boxFtCoat.classList.add("disabled");
+          tagFtCoat.className = "tag tag-warn";
+          tagFtCoat.textContent = "不包含涂覆价格";
+          resFtCoatUsd.textContent = "—";
+          subFtCoat.textContent = "涂覆价格 M = 0.00 元，不适用含涂覆报价";
+        }
+
+        // 更新推导明细
+        const rows = [
+          {
+            name: "1. 叠高片数 I",
+            formula: "向下取整(" + H + " ÷ " + A + ")",
+            result: I + " 片"
+          },
+          {
+            name: "2. 单片计算参数 D",
+            formula: A + " × (" + B + " + 5)² × " + C,
+            result: D.toFixed(6)
+          },
+          {
+            name: "3. 每吨片数 E",
+            formula: "1000000 ÷ " + D.toFixed(4),
+            result: E.toFixed(2) + " 片/吨"
+          },
+          {
+            name: "4. 单片成本价 G",
+            formula: F + " ÷ " + E.toFixed(2),
+            result: G.toFixed(6) + " 元"
+          },
+          {
+            name: "5. 单个产品成本 J",
+            formula: G.toFixed(6) + " × " + I,
+            result: J.toFixed(4) + " 元"
+          },
+          {
+            name: "6. 白板产品费用 K（含人工费用）",
+            formula: "(" + J.toFixed(4) + " + 人工 " + laborDisplay + ") × 1.13",
+            result: "¥ " + fmt2(K) + "（精确 " + K.toFixed(4) + "）"
+          },
+          {
+            name: "7. 涂覆价格 M",
+            formula: inDefaultRange
+              ? "外径 " + B + " ∈ [20, 35]" + (M !== 0.5 ? "（手动设为 " + fmt2(M) + "）" : "")
+              : "外径 " + B + " 不在 [20, 35]" + (M > 0 ? "（手动设为 " + fmt2(M) + "）" : ""),
+            result: hasCoating ? "¥ " + fmt2(M) : "¥ 0.00（不含涂覆）"
+          },
+          {
+            name: "8. 国内最终报价 L",
+            formula: K.toFixed(4) + " + " + M.toFixed(2),
+            result: "¥ " + fmt2(L)
+          },
+          {
+            name: "9. 外贸价（不含涂覆，含人工费用）",
+            formula: "(" + K.toFixed(4) + " + 人工 " + laborDisplay + ") × 1.7" + (validRate ? " ÷ " + rate : ""),
+            result: "¥ " + fmt2(ftNoCoatRmb) + (validRate ? " / $ " + fmt2(ftNoCoatUsd) : "")
+          },
+          {
+            name: "10. 外贸价（含涂覆，含人工费用）",
+            formula: hasCoating
+              ? "(" + K.toFixed(4) + " + 人工 " + laborDisplay + " + " + M.toFixed(2) + ") × 1.7" + (validRate ? " ÷ " + rate : "")
+              : "涂覆价格 M = 0.00 元",
+            result: hasCoating
+              ? "¥ " + fmt2(ftCoatRmb) + (validRate ? " / $ " + fmt2(ftCoatUsd) : "")
+              : "不包含涂覆价格"
+          }
+        ];
+
+        breakdownBody.innerHTML = rows
+          .map(function (r) {
+            return (
+              "<tr>" +
+              "<td>" + escapeHtml(r.name) + "</td>" +
+              '<td class="formula-code">' + escapeHtml(r.formula) + "</td>" +
+              '<td class="num">' + escapeHtml(r.result) + "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        lastCalc = {
+          A: A,
+          B: B,
+          C: C,
+          F: F,
+          H: H,
+          I: I,
+          M: M,
+          labor: labor,
+          hasCoating: hasCoating,
+          rate: validRate ? rate : null,
+          K: K,
+          L: L,
+          ftNoCoatRmb: ftNoCoatRmb,
+          ftNoCoatUsd: ftNoCoatUsd,
+          ftCoatRmb: ftCoatRmb,
+          ftCoatUsd: ftCoatUsd
+        };
+      }
+
+      function clearResults() {
+        resK.textContent = "¥ 0.00";
+        resJ.textContent = "0.0000 元";
+        resLaborInK.textContent = "—";
+        resL.textContent = "¥ 0.00";
+        resFtNoCoatRmb.textContent = "¥ 0.00";
+        resFtNoCoatUsd.textContent = "$ 0.00";
+        resFtCoatUsd.textContent = "—";
+        subFtCoat.textContent = "请输入有效参数";
+        breakdownBody.innerHTML =
+          '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:16px;">请输入有效的材料单价 F、外径 B、涂覆 M、高度 H 和人工费用</td></tr>';
+      }
+
+      function copySummary() {
+        if (!lastCalc) {
+          showToast("请先输入有效的外径和高度");
+          return;
+        }
+        const c = lastCalc;
+        const lines = [
+          "【定子铁芯产品报价明细】",
+          "规格参数：单片厚度 A=" + c.A + "mm | 外径 B=" + c.B + "mm | 高度 H=" + c.H + "mm | 叠高片数 I=" + c.I + "片",
+          "成本参数：密度 C=" + c.C + " | 单价 F=" + c.F + " 元/吨 | 人工费用=" + fmt2(c.labor) + " 元",
+          "白板产品费用 K：¥" + fmt2(c.K),
+          c.hasCoating
+            ? "国内最终报价 L（含涂覆 M=" + fmt2(c.M) + "元）：¥" + fmt2(c.L)
+            : "国内最终报价 L（不含涂覆 M=0.00元）：¥" + fmt2(c.L),
+          "外贸报价（不含涂覆）：¥" +
+            fmt2(c.ftNoCoatRmb) +
+            (c.rate ? " / $" + fmt2(c.ftNoCoatUsd) + "（汇率 " + c.rate + "）" : "")
+        ];
+        if (c.hasCoating) {
+          lines.push(
+            "外贸报价（含涂覆）：¥" +
+              fmt2(c.ftCoatRmb) +
+              (c.rate ? " / $" + fmt2(c.ftCoatUsd) + "（汇率 " + c.rate + "）" : "")
+          );
+        } else {
+          lines.push("外贸报价（含涂覆）：不包含涂覆价格");
+        }
+
+        const text = lines.join("\n");
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+          try {
+            window.AndroidBridge.copyText(text);
+            showToast("报价明细已复制到手机剪贴板");
+            return;
+          } catch (e) {}
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              showToast("报价明细已复制到剪贴板");
+            },
+            function () {
+              fallbackCopy(text);
+            }
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("报价明细已复制到剪贴板");
+        } catch (e) {
+          showToast("复制失败，请手动复制");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistoryList(list) {
+        try {
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function renderHistory() {
+        const list = loadHistory();
+        if (!list.length) {
+          historyWrap.innerHTML =
+            '<div class="history-empty">暂无保存记录，点击上方「保存记录」可留存不同规格方便对比。</div>';
+          return;
+        }
+
+        const rowsHtml = list
+          .map(function (item, idx) {
+            const itemLabor = item.labor !== undefined ? fmt2(Number(item.labor)) : fmt2(DEFAULT_LABOR_FEE);
+            const itemM = item.M !== undefined ? fmt2(Number(item.M)) : (item.hasCoating ? "0.50" : "0.00");
+            return (
+              "<tr>" +
+              "<td>" + escapeHtml(item.time) + "</td>" +
+              "<td>" + escapeHtml(item.A + " mm") + "</td>" +
+              "<td>" + escapeHtml((item.F || PRESETS[String(item.A)].F) + " 元/吨") + "</td>" +
+              "<td>" + escapeHtml(item.B + " mm") + "</td>" +
+              "<td>" + escapeHtml(item.H + " mm (" + item.I + "片)") + "</td>" +
+              "<td>" + escapeHtml("人工¥" + itemLabor + " / 涂覆¥" + itemM) + "</td>" +
+              '<td class="num">¥ ' + escapeHtml(item.K) + "</td>" +
+              '<td class="num">¥ ' + escapeHtml(item.L) + "</td>" +
+              '<td class="num">' + escapeHtml("¥" + item.ftNoCoatRmb + (item.ftNoCoatUsd ? " / $" + item.ftNoCoatUsd : "")) + "</td>" +
+              '<td class="num">' +
+              escapeHtml(
+                item.hasCoating
+                  ? "¥" + item.ftCoatRmb + (item.ftCoatUsd ? " / $" + item.ftCoatUsd : "")
+                  : "不含涂覆"
+              ) +
+              "</td>" +
+              "<td>" +
+              '<button type="button" class="link-btn" data-action="apply" data-idx="' + idx + '">回填</button>' +
+              '<button type="button" class="link-btn danger" data-action="del" data-idx="' + idx + '">删除</button>' +
+              "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        historyWrap.innerHTML =
+          '<table class="formula-table">' +
+          "<thead><tr>" +
+          "<th>保存时间</th><th>厚度 A</th><th>吨价 F</th><th>外径 B</th><th>高度 H / 片数</th><th>人工 / 涂覆</th>" +
+          '<th style="text-align:right;">白板 K</th>' +
+          '<th style="text-align:right;">国内最终 L</th>' +
+          '<th style="text-align:right;">外贸(不含涂覆)</th>' +
+          '<th style="text-align:right;">外贸(含涂覆)</th>' +
+          "<th>操作</th>" +
+          "</tr></thead>" +
+          "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>";
+      }
+
+      function saveCurrentRecord() {
+        if (!lastCalc) {
+          showToast("请先输入有效的参数后再保存");
+          return;
+        }
+        const now = new Date();
+        const pad = function (n) {
+          return String(n).padStart(2, "0");
+        };
+        const timeStr =
+          pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+
+        const record = {
+          time: timeStr,
+          A: lastCalc.A,
+          F: lastCalc.F,
+          B: lastCalc.B,
+          H: lastCalc.H,
+          I: lastCalc.I,
+          M: lastCalc.M,
+          labor: lastCalc.labor,
+          rate: lastCalc.rate,
+          hasCoating: lastCalc.hasCoating,
+          K: fmt2(lastCalc.K),
+          L: fmt2(lastCalc.L),
+          ftNoCoatRmb: fmt2(lastCalc.ftNoCoatRmb),
+          ftNoCoatUsd: lastCalc.rate ? fmt2(lastCalc.ftNoCoatUsd) : "",
+          ftCoatRmb: lastCalc.hasCoating ? fmt2(lastCalc.ftCoatRmb) : "",
+          ftCoatUsd: lastCalc.hasCoating && lastCalc.rate ? fmt2(lastCalc.ftCoatUsd) : ""
+        };
+
+        const list = loadHistory();
+        list.unshift(record);
+        if (list.length > 30) list.length = 30;
+        saveHistoryList(list);
+        renderHistory();
+        showToast("已保存到本地记录");
+      }
+
+      // 事件绑定
+      thicknessBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedThicknessKey = btn.dataset.a;
+          updatePresetUI(true);
+          calculate();
+        });
+      });
+
+      inputF.addEventListener("input", function () {
+        const val = parseFloat(inputF.value);
+        if (Number.isFinite(val) && val > 0) {
+          if (val === PRESETS[selectedThicknessKey].F) {
+            delete customPrices[selectedThicknessKey];
+          } else {
+            customPrices[selectedThicknessKey] = val;
+          }
+          saveCustomPrices();
+          syncThicknessPriceLabels();
+        }
+        calculate();
+      });
+
+      btnResetF.addEventListener("click", function () {
+        delete customPrices[selectedThicknessKey];
+        saveCustomPrices();
+        updatePresetUI(true);
+        calculate();
+        showToast("已恢复 " + selectedThicknessKey + " mm 默认吨价");
+      });
+
+      inputB.addEventListener("input", function () {
+        if (!isMManual) {
+          const bVal = parseFloat(inputB.value);
+          inputM.value = getDefaultCoatingByB(bVal);
+        }
+        calculate();
+      });
+
+      inputM.addEventListener("input", function () {
+        isMManual = true;
+        calculate();
+      });
+
+      btnResetM.addEventListener("click", function () {
+        isMManual = false;
+        const bVal = parseFloat(inputB.value);
+        inputM.value = getDefaultCoatingByB(bVal);
+        calculate();
+        showToast("已恢复按当前外径默认涂覆价格");
+      });
+
+      inputH.addEventListener("input", calculate);
+
+      inputLabor.addEventListener("input", function () {
+        const val = parseFloat(inputLabor.value);
+        if (Number.isFinite(val) && val >= 0) {
+          try {
+            localStorage.setItem(STORAGE_LABOR_KEY, String(val));
+          } catch (e) {}
+        }
+        calculate();
+      });
+
+      btnResetLabor.addEventListener("click", function () {
+        inputLabor.value = DEFAULT_LABOR_FEE;
+        try {
+          localStorage.removeItem(STORAGE_LABOR_KEY);
+        } catch (e) {}
+        calculate();
+        showToast("已恢复默认人工费用 0.20 元");
+      });
+
+      inputRate.addEventListener("input", function () {
+        const val = parseFloat(inputRate.value);
+        if (Number.isFinite(val) && val > 0) {
+          try {
+            localStorage.setItem(STORAGE_RATE_KEY, String(val));
+          } catch (e) {}
+        }
+        calculate();
+      });
+
+      document.getElementById("btnCopy").addEventListener("click", copySummary);
+      document.getElementById("btnSave").addEventListener("click", saveCurrentRecord);
+      document.getElementById("btnReset").addEventListener("click", function () {
+        selectedThicknessKey = "0.2";
+        isMManual = false;
+        inputB.value = "";
+        inputM.value = "0";
+        inputH.value = "";
+        updatePresetUI(true);
+        calculate();
+      });
+
+      document.getElementById("btnClearHistory").addEventListener("click", function () {
+        saveHistoryList([]);
+        renderHistory();
+        showToast("已清空本地记录");
+      });
+
+      historyWrap.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.idx, 10);
+        const list = loadHistory();
+        if (btn.dataset.action === "del") {
+          list.splice(idx, 1);
+          saveHistoryList(list);
+          renderHistory();
+        } else if (btn.dataset.action === "apply" && list[idx]) {
+          const item = list[idx];
+          selectedThicknessKey = String(item.A);
+          const restoredF = item.F || PRESETS[selectedThicknessKey].F;
+          if (restoredF === PRESETS[selectedThicknessKey].F) {
+            delete customPrices[selectedThicknessKey];
+          } else {
+            customPrices[selectedThicknessKey] = restoredF;
+          }
+          saveCustomPrices();
+          inputF.value = restoredF;
+          inputB.value = item.B;
+          inputH.value = item.H;
+
+          const defaultM = getDefaultCoatingByB(parseFloat(item.B));
+          const restoredM = item.M !== undefined ? Number(item.M) : (item.hasCoating ? 0.5 : 0);
+          inputM.value = restoredM;
+          isMManual = restoredM !== defaultM;
+
+          const restoredLabor = item.labor !== undefined ? Number(item.labor) : DEFAULT_LABOR_FEE;
+          inputLabor.value = restoredLabor;
+          try {
+            if (restoredLabor === DEFAULT_LABOR_FEE) {
+              localStorage.removeItem(STORAGE_LABOR_KEY);
+            } else {
+              localStorage.setItem(STORAGE_LABOR_KEY, String(restoredLabor));
+            }
+          } catch (e) {}
+
+          if (item.rate) inputRate.value = item.rate;
+          updatePresetUI(false);
+          calculate();
+          showToast("已回填该条规格");
+        }
+      });
+
+      // 初始化
+      const envBadgeEl = document.getElementById("envBadgeText");
+      if (window.AndroidBridge) {
+        document.body.classList.add("is-android");
+        if (envBadgeEl) {
+          envBadgeEl.textContent = "Android 本地离线 App";
+        }
+      }
+      customPrices = loadCustomPrices();
+      try {
+        const savedRate = localStorage.getItem(STORAGE_RATE_KEY);
+        if (savedRate && parseFloat(savedRate) > 0) {
+          inputRate.value = savedRate;
+        }
+        const savedLabor = localStorage.getItem(STORAGE_LABOR_KEY);
+        if (savedLabor !== null && savedLabor !== "" && parseFloat(savedLabor) >= 0) {
+          inputLabor.value = savedLabor;
+        }
+      } catch (e) {}
+
+      inputM.value = getDefaultCoatingByB(parseFloat(inputB.value));
+      updatePresetUI(true);
+      calculate();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
