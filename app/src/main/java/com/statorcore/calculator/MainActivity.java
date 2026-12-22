@@ -26,49 +26,66 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        configureStatusBar();
+        try {
+            webView = new WebView(this);
+            webView.setBackgroundColor(Color.parseColor("#F3F5F8"));
 
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#F3F5F8"));
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setDatabaseEnabled(true);
+            settings.setAllowFileAccess(true);
+            settings.setUseWideViewPort(true);
+            settings.setLoadWithOverviewMode(true);
+            settings.setBuiltInZoomControls(false);
+            settings.setDisplayZoomControls(false);
 
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
+            webView.setWebViewClient(new WebViewClient());
+            webView.setWebChromeClient(new WebChromeClient());
+            webView.addJavascriptInterface(new AndroidBridge(this), "AndroidBridge");
 
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.addJavascriptInterface(new AndroidBridge(this), "AndroidBridge");
+            setContentView(webView);
+            webView.post(this::configureStatusBar);
 
-        setContentView(webView);
-
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl("file:///android_asset/index.html");
+            if (savedInstanceState != null) {
+                webView.restoreState(savedInstanceState);
+            } else {
+                webView.loadUrl("file:///android_asset/index.html");
+            }
+        } catch (Throwable t) {
+            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            android.widget.TextView tv = new android.widget.TextView(this);
+            int pad = (int) (16 * getResources().getDisplayMetrics().density);
+            tv.setPadding(pad, pad, pad, pad);
+            tv.setTextColor(Color.parseColor("#DC2626"));
+            tv.setTextSize(14f);
+            tv.setText("启动异常：\n" + android.util.Log.getStackTraceString(t));
+            scroll.addView(tv);
+            setContentView(scroll);
         }
     }
 
     private void configureStatusBar() {
-        Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#F3F5F8"));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowInsetsController controller = window.getInsetsController();
-            if (controller != null) {
-                controller.setSystemBarsAppearance(
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                );
+        try {
+            Window window = getWindow();
+            if (window == null) {
+                return;
             }
-        } else {
-            View decor = window.getDecorView();
-            int flags = decor.getSystemUiVisibility();
-            decor.setSystemUiVisibility(flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            window.setStatusBarColor(Color.parseColor("#F3F5F8"));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    controller.setSystemBarsAppearance(
+                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    );
+                }
+            } else {
+                View decor = window.getDecorView();
+                int flags = decor.getSystemUiVisibility();
+                decor.setSystemUiVisibility(flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            }
+        } catch (Throwable ignored) {
         }
     }
 
